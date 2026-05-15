@@ -1,0 +1,1093 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calcolatore tasse P.IVA ordinaria 2026</title>
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --surface: #ffffff;
+      --surface-soft: #eef4f8;
+      --text: #172033;
+      --muted: #617083;
+      --border: #d7dde7;
+      --accent: #185c8d;
+      --accent-strong: #0f466e;
+      --good: #176f4a;
+      --warn: #9b5c00;
+      --bad: #b3261e;
+      --shadow: 0 18px 42px rgba(24, 43, 77, 0.09);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    button,
+    input,
+    select,
+    summary,
+    .button-link {
+      font: inherit;
+    }
+
+    .page {
+      min-height: 100vh;
+      padding: 28px;
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 3vw, 42px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 650px;
+    }
+
+    .status {
+      min-width: 172px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: grid;
+      gap: 10px;
+      justify-items: end;
+      min-width: 260px;
+    }
+
+    .auth-panel {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .auth-user {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 40px;
+    }
+
+    .auth-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 0.85fr) minmax(420px, 1.15fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-head {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .form {
+      padding: 18px 20px 20px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .field,
+    .metric,
+    .line,
+    .big-number {
+      position: relative;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field[data-help]::after,
+    .metric[data-help]::after,
+    .line[data-help]::after,
+    .big-number[data-help]::after {
+      content: attr(data-help);
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 8px);
+      z-index: 20;
+      display: none;
+      padding: 10px 12px;
+      border: 1px solid #b9c8d8;
+      border-radius: 6px;
+      background: #fff;
+      color: #27364b;
+      box-shadow: 0 12px 28px rgba(24, 43, 77, 0.16);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .field[data-help]:hover,
+    .field[data-help]:focus-within,
+    .metric[data-help]:hover,
+    .line[data-help]:hover,
+    .big-number[data-help]:hover {
+      z-index: 30;
+    }
+
+    .field[data-help]:hover::after,
+    .field[data-help]:focus-within::after,
+    .metric[data-help]:hover::after,
+    .line[data-help]:hover::after,
+    .big-number[data-help]:hover::after {
+      display: block;
+    }
+
+    label,
+    .label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #27364b;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: -2px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .prefix,
+    .suffix {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .prefix {
+      left: 12px;
+    }
+
+    .suffix {
+      right: 12px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input.money {
+      padding-left: 52px;
+    }
+
+    input.percent {
+      padding-right: 30px;
+    }
+
+    input:focus,
+    select:focus,
+    summary:focus-visible,
+    button:focus-visible {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(24, 92, 141, 0.16);
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    details {
+      border-top: 1px solid var(--border);
+      margin: 4px -20px 0;
+      padding: 0 20px;
+    }
+
+    summary {
+      cursor: pointer;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--accent-strong);
+      font-weight: 700;
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-size: 20px;
+      line-height: 1;
+      color: var(--muted);
+    }
+
+    details[open] summary::after {
+      content: "-";
+    }
+
+    .advanced {
+      display: grid;
+      gap: 12px;
+      padding: 2px 0 18px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    button,
+    .button-link {
+      min-height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+
+    button.primary,
+    .button-link.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button:hover,
+    .button-link:hover {
+      border-color: var(--accent);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .result-main {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .big-number {
+      background: var(--accent-strong);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 18px;
+      min-height: 148px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .big-number .k {
+      font-size: 13px;
+      opacity: 0.78;
+      font-weight: 700;
+    }
+
+    .big-number .v {
+      font-size: clamp(34px, 5vw, 54px);
+      line-height: 1;
+      font-weight: 800;
+      margin-top: 10px;
+      overflow-wrap: anywhere;
+    }
+
+    .big-number .note {
+      font-size: 13px;
+      opacity: 0.78;
+      margin-top: 12px;
+    }
+
+    .side-metrics {
+      display: grid;
+      gap: 10px;
+    }
+
+    .metric {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: var(--surface-soft);
+      min-height: 68px;
+    }
+
+    .metric .k,
+    .line .k {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .metric .v {
+      font-size: 21px;
+      font-weight: 800;
+      margin-top: 3px;
+      overflow-wrap: anywhere;
+    }
+
+    .breakdown {
+      padding: 16px 20px 20px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .line {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: baseline;
+    }
+
+    .line:last-child {
+      border-bottom: 0;
+    }
+
+    .line .v {
+      font-weight: 800;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .positive {
+      color: var(--bad);
+    }
+
+    .negative {
+      color: var(--good);
+    }
+
+    .neutral {
+      color: var(--text);
+    }
+
+    footer {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    footer a {
+      color: var(--accent-strong);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 900px) {
+      .page {
+        padding: 18px;
+      }
+
+      .grid,
+      .result-main {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .status {
+        text-align: left;
+      }
+
+      .header-actions,
+      .auth-panel {
+        justify-items: stretch;
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .two {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-head,
+      .form,
+      .result-main,
+      .breakdown {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      details {
+        margin-left: -14px;
+        margin-right: -14px;
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .line {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .line .v {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="shell">
+      <header>
+        <div>
+          <h1>Calcolatore tasse P.IVA ordinaria 2026</h1>
+          <p class="subtitle">Una stima essenziale per chi ha anche reddito da lavoro dipendente. Accedi con GitHub per salvare lo scenario in SQLite sul tuo utente.</p>
+        </div>
+        <div class="header-actions">
+          <div class="status" id="saveStatus">Caricamento dati</div>
+          <div class="auth-panel">
+            <div class="auth-user" id="userBox" hidden>
+              <img class="auth-avatar" id="userAvatar" alt="">
+              <span id="userName"></span>
+            </div>
+            <a class="button-link primary" id="loginLink" href="/auth/github">Accedi con GitHub</a>
+            <button type="button" id="logoutButton" hidden>Esci</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="grid">
+        <section aria-labelledby="input-title">
+          <div class="panel-head">
+            <h2 id="input-title">Input</h2>
+          </div>
+
+          <form class="form" id="taxForm">
+            <div class="field" data-help="Somma di quello che fatturi con la partita IVA in un anno, senza IVA. Esempio: se una fattura e' 1.220 euro con IVA 22%, qui metti 1.000.">
+              <label for="pivaRevenue">Ricavi P.IVA annui netti</label>
+              <div class="input-wrap">
+                <span class="prefix">EUR</span>
+                <input class="money" id="pivaRevenue" name="pivaRevenue" type="text" inputmode="decimal" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="field" data-help="Spese di lavoro che puoi togliere dai ricavi prima di calcolare le imposte. Inserisci gia' solo la parte deducibile: computer, software, consulenze, servizi, ecc.">
+              <label for="pivaCosts">Costi deducibili annui</label>
+              <div class="input-wrap">
+                <span class="prefix">EUR</span>
+                <input class="money" id="pivaCosts" name="pivaCosts" type="text" inputmode="decimal" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="two">
+              <div class="field" data-help="Percentuale dei ricavi fatti verso aziende o professionisti italiani che ti trattengono la ritenuta d'acconto. Se lavori solo con privati, metti 0%.">
+                <label for="b2bShare">Quota ricavi B2B con ritenuta</label>
+                <div class="input-wrap">
+                  <input class="percent" id="b2bShare" name="b2bShare" type="text" inputmode="decimal" autocomplete="off">
+                  <span class="suffix">%</span>
+                </div>
+              </div>
+
+              <div class="field" data-help="IVA pagata sugli acquisti che puoi recuperare. Se non sai il dato, lascia 0 o chiedilo al commercialista dal registro IVA acquisti.">
+                <label for="vatDeductible">IVA detraibile acquisti</label>
+                <div class="input-wrap">
+                  <span class="prefix">EUR</span>
+                  <input class="money" id="vatDeductible" name="vatDeductible" type="text" inputmode="decimal" autocomplete="off">
+                </div>
+              </div>
+            </div>
+
+            <details>
+              <summary>Parametri</summary>
+              <div class="advanced">
+                <div class="two">
+                  <div class="field" data-help="RAL significa retribuzione annua lorda del lavoro dipendente. Nel tuo caso e' il lordo annuo del contratto, prima di tasse e contributi.">
+                    <label for="employeeGross">RAL dipendente</label>
+                    <div class="input-wrap">
+                      <span class="prefix">EUR</span>
+                      <input class="money" id="employeeGross" name="employeeGross" type="text" inputmode="decimal" autocomplete="off">
+                    </div>
+                  </div>
+
+                  <div class="field" data-help="Dato piu' preciso della RAL per calcolare l'IRPEF. Lo trovi nella Certificazione Unica come reddito imponibile fiscale. Se non lo hai, lascia 0.">
+                    <label for="employeeTaxableOverride">Imponibile dipendente da CU</label>
+                    <div class="input-wrap">
+                      <span class="prefix">EUR</span>
+                      <input class="money" id="employeeTaxableOverride" name="employeeTaxableOverride" type="text" inputmode="decimal" autocomplete="off">
+                    </div>
+                    <div class="hint">Se resta 0 uso la RAL meno contributi stimati.</div>
+                  </div>
+                </div>
+
+                <div class="two">
+                  <div class="field" data-help="Quota di contributi previdenziali trattenuta dal lavoro dipendente. Serve solo per stimare l'imponibile se non inserisci il dato CU.">
+                    <label for="employeeContributionRate">Contributi dipendente stimati</label>
+                    <div class="input-wrap">
+                      <input class="percent" id="employeeContributionRate" name="employeeContributionRate" type="text" inputmode="decimal" autocomplete="off">
+                      <span class="suffix">%</span>
+                    </div>
+                  </div>
+
+                  <div class="field" data-help="Contributi previdenziali sulla partita IVA. Con lavoro dipendente full time e Gestione Separata il default e' 24%, ma puo' cambiare se hai una cassa o attivita' diversa.">
+                    <label for="inpsRate">INPS P.IVA</label>
+                    <div class="input-wrap">
+                      <input class="percent" id="inpsRate" name="inpsRate" type="text" inputmode="decimal" autocomplete="off">
+                      <span class="suffix">%</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="two">
+                  <div class="field" data-help="Piccola imposta regionale calcolata sul reddito. Cambia in base alla Regione di residenza; se non vuoi stimarla, lascia 0.">
+                    <label for="regionalRate">Addizionale regionale</label>
+                    <div class="input-wrap">
+                      <input class="percent" id="regionalRate" name="regionalRate" type="text" inputmode="decimal" autocomplete="off">
+                      <span class="suffix">%</span>
+                    </div>
+                  </div>
+
+                  <div class="field" data-help="Piccola imposta comunale calcolata sul reddito. Cambia in base al Comune di residenza; se non vuoi stimarla, lascia 0.">
+                    <label for="municipalRate">Addizionale comunale</label>
+                    <div class="input-wrap">
+                      <input class="percent" id="municipalRate" name="municipalRate" type="text" inputmode="decimal" autocomplete="off">
+                      <span class="suffix">%</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="two">
+                  <div class="field" data-help="Aliquota IVA che applichi sulle vendite. Per molti servizi ordinari e' 22%. Se fatturi senza IVA, metti 0%.">
+                    <label for="vatSalesRate">IVA media vendite</label>
+                    <div class="input-wrap">
+                      <input class="percent" id="vatSalesRate" name="vatSalesRate" type="text" inputmode="decimal" autocomplete="off">
+                      <span class="suffix">%</span>
+                    </div>
+                  </div>
+
+                  <div class="field" data-help="Percentuale che alcune aziende trattengono e versano allo Stato al posto tuo. Per lavoro autonomo di solito e' 20%; non si applica ai clienti privati.">
+                    <label for="withholdingRate">Ritenuta B2B</label>
+                    <div class="input-wrap">
+                      <input class="percent" id="withholdingRate" name="withholdingRate" type="text" inputmode="decimal" autocomplete="off">
+                      <span class="suffix">%</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="two">
+                  <div class="field" data-help="Imposta regionale che spesso non si paga per professionisti senza organizzazione autonoma. Lascia 0 se il commercialista non ti ha detto che la devi pagare.">
+                    <label for="irapRate">IRAP eventuale</label>
+                    <div class="input-wrap">
+                      <input class="percent" id="irapRate" name="irapRate" type="text" inputmode="decimal" autocomplete="off">
+                      <span class="suffix">%</span>
+                    </div>
+                  </div>
+
+                  <div class="field" data-help="Soldi gia' versati o crediti fiscali che riducono quello che devi ancora pagare: acconti F24, crediti, compensazioni o ritenute non gia' stimate.">
+                    <label for="otherCredits">Altri acconti o crediti</label>
+                    <div class="input-wrap">
+                      <span class="prefix">EUR</span>
+                      <input class="money" id="otherCredits" name="otherCredits" type="text" inputmode="decimal" autocomplete="off">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <div class="actions">
+              <button class="primary" type="button" id="resetDemo">Azzera scenario</button>
+              <button type="button" id="restoreDefaults">Ripristina default</button>
+            </div>
+          </form>
+        </section>
+
+        <section aria-labelledby="result-title">
+          <div class="panel-head">
+            <h2 id="result-title">Risultato</h2>
+          </div>
+
+          <div class="result-main">
+            <div class="big-number" data-help="Somma stimata di quello che dovrai pagare per la partita IVA: contributi, imposte e IVA, meno ritenute e crediti gia' considerati.">
+              <div>
+                <div class="k">Totale stimato da pagare</div>
+                <div class="v" id="totalDue">EUR 0</div>
+              </div>
+              <div class="note" id="totalNote">Saldo annuo stimato dopo ritenute, crediti e IVA.</div>
+            </div>
+
+            <div class="side-metrics">
+              <div class="metric" data-help="Profitto della partita IVA dopo costi e contributi INPS. Questo importo si aggiunge al reddito da dipendente per calcolare l'IRPEF.">
+                <div class="k">Reddito P.IVA imponibile</div>
+                <div class="v" id="pivaTaxable">EUR 0</div>
+              </div>
+              <div class="metric" data-help="Percentuale indicativa: totale da pagare diviso ricavi P.IVA. Serve a capire quanto pesa il fisco sui ricavi inseriti.">
+                <div class="k">Aliquota effettiva su ricavi</div>
+                <div class="v" id="effectiveRate">0,0%</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="breakdown" id="breakdown"></div>
+        </section>
+      </div>
+
+      <footer>
+        <span>Regole base 2026: IRPEF 23% / 33% / 43%, Gestione Separata default 24%.</span>
+        <span>
+          <a href="https://www.normattiva.it/atto/caricaDettaglioAtto?atto.articolo.numero=1&amp;atto.articolo.sottoArticolo=1&amp;atto.articolo.tipoArticolo=0&amp;atto.codiceRedazionale=25G00212&amp;atto.dataPubblicazioneGazzetta=2025-12-30">Normattiva</a>
+          ·
+          <a href="https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/02/Circolare_15153/Allegati/16573_Circolare-numero-8-del-03-02-2026.pdf">INPS</a>
+        </span>
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "piva-tax-calculator-2026";
+    const INPS_CEILING_2026 = 122295;
+    const IRPEF = [
+      { upTo: 28000, rate: 0.23 },
+      { upTo: 50000, rate: 0.33 },
+      { upTo: Infinity, rate: 0.43 }
+    ];
+
+    const defaults = {
+      pivaRevenue: 0,
+      pivaCosts: 0,
+      b2bShare: 100,
+      vatDeductible: 0,
+      employeeGross: 43000,
+      employeeTaxableOverride: 0,
+      employeeContributionRate: 9.19,
+      inpsRate: 24,
+      regionalRate: 0,
+      municipalRate: 0,
+      vatSalesRate: 22,
+      withholdingRate: 20,
+      irapRate: 0,
+      otherCredits: 0
+    };
+
+    const fields = Object.keys(defaults);
+    const form = document.getElementById("taxForm");
+    const saveStatus = document.getElementById("saveStatus");
+    const breakdown = document.getElementById("breakdown");
+    const loginLink = document.getElementById("loginLink");
+    const logoutButton = document.getElementById("logoutButton");
+    const userBox = document.getElementById("userBox");
+    const userAvatar = document.getElementById("userAvatar");
+    const userName = document.getElementById("userName");
+    let currentUser = null;
+    let remoteSaveTimer = null;
+    const euro = new Intl.NumberFormat("it-IT", {
+      style: "currency",
+      currency: "EUR",
+      maximumFractionDigits: 0
+    });
+    const percent = new Intl.NumberFormat("it-IT", {
+      style: "percent",
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1
+    });
+    const inputNumber = new Intl.NumberFormat("it-IT", {
+      maximumFractionDigits: 2
+    });
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+
+    function parseLocalizedNumber(raw) {
+      const cleaned = String(raw ?? "")
+        .trim()
+        .replace(/\s/g, "")
+        .replace(/[€%]/g, "")
+        .replace(/[^\d,.-]/g, "");
+
+      if (!cleaned || cleaned === "-" || cleaned === "," || cleaned === ".") return 0;
+
+      const lastComma = cleaned.lastIndexOf(",");
+      const lastDot = cleaned.lastIndexOf(".");
+      let normalized = cleaned;
+
+      if (lastComma !== -1 && lastDot !== -1) {
+        normalized = lastComma > lastDot
+          ? cleaned.replace(/\./g, "").replace(/,/g, ".")
+          : cleaned.replace(/,/g, "");
+      } else if (lastComma !== -1) {
+        normalized = cleaned.replace(/,/g, ".");
+      } else if (/^-?\d{1,3}(\.\d{3})+$/.test(cleaned)) {
+        normalized = cleaned.replace(/\./g, "");
+      }
+
+      const value = Number(normalized);
+      return Number.isFinite(value) ? value : 0;
+    }
+
+    function formatInputValue(value) {
+      const number = Number(value);
+      if (!Number.isFinite(number)) return "";
+      return inputNumber.format(number);
+    }
+
+    function numberValue(id) {
+      const raw = document.getElementById(id).value;
+      return parseLocalizedNumber(raw);
+    }
+
+    function readState() {
+      return fields.reduce((state, key) => {
+        state[key] = numberValue(key);
+        return state;
+      }, {});
+    }
+
+    function writeState(state) {
+      fields.forEach((key) => {
+        document.getElementById(key).value = formatInputValue(state[key] ?? defaults[key]);
+      });
+    }
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        return { ...defaults, ...saved };
+      } catch {
+        return { ...defaults };
+      }
+    }
+
+    async function fetchJson(url, options = {}) {
+      const response = await fetch(url, {
+        credentials: "same-origin",
+        ...options,
+        headers: {
+          ...(options.headers || {})
+        }
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error || data.description || `HTTP ${response.status}`);
+      }
+      return data;
+    }
+
+    function updateAuthUI() {
+      if (currentUser) {
+        loginLink.hidden = true;
+        logoutButton.hidden = false;
+        userBox.hidden = false;
+        userName.textContent = currentUser.name || currentUser.login;
+        if (currentUser.avatar_url) {
+          userAvatar.src = currentUser.avatar_url;
+          userAvatar.hidden = false;
+        } else {
+          userAvatar.hidden = true;
+        }
+        return;
+      }
+
+      loginLink.hidden = false;
+      logoutButton.hidden = true;
+      userBox.hidden = true;
+      userName.textContent = "";
+      userAvatar.removeAttribute("src");
+    }
+
+    function saveState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+      if (!currentUser) {
+        saveStatus.textContent = "Salvato nel browser";
+        window.clearTimeout(saveStatus.timer);
+        saveStatus.timer = window.setTimeout(() => {
+          saveStatus.textContent = "Dati locali aggiornati";
+        }, 1100);
+        return;
+      }
+
+      saveStatus.textContent = "Salvataggio SQLite...";
+      window.clearTimeout(remoteSaveTimer);
+      remoteSaveTimer = window.setTimeout(async () => {
+        try {
+          await fetchJson("/api/state", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ state })
+          });
+          saveStatus.textContent = "Salvato in SQLite";
+          window.clearTimeout(saveStatus.timer);
+          saveStatus.timer = window.setTimeout(() => {
+            saveStatus.textContent = "Dati utente aggiornati";
+          }, 1100);
+        } catch {
+          saveStatus.textContent = "Errore salvataggio SQLite";
+        }
+      }, 450);
+    }
+
+    function calcIrpef(income) {
+      const taxable = Math.max(0, income);
+      let previous = 0;
+      let total = 0;
+
+      for (const bracket of IRPEF) {
+        const slice = Math.max(0, Math.min(taxable, bracket.upTo) - previous);
+        total += slice * bracket.rate;
+        previous = bracket.upTo;
+        if (taxable <= bracket.upTo) break;
+      }
+
+      return total;
+    }
+
+    function calculate(state) {
+      const pivaRevenue = Math.max(0, state.pivaRevenue);
+      const pivaCosts = Math.max(0, state.pivaCosts);
+      const pivaProfit = pivaRevenue - pivaCosts;
+      const inpsBase = Math.min(Math.max(0, pivaProfit), INPS_CEILING_2026);
+      const inps = inpsBase * clamp(state.inpsRate / 100, 0, 1);
+      const pivaTaxable = Math.max(0, pivaProfit - inps);
+
+      const employeeEstimatedTaxable = Math.max(0, state.employeeGross * (1 - clamp(state.employeeContributionRate / 100, 0, 1)));
+      const employeeTaxable = state.employeeTaxableOverride > 0 ? state.employeeTaxableOverride : employeeEstimatedTaxable;
+      const totalTaxable = employeeTaxable + pivaTaxable;
+
+      const totalIrpef = calcIrpef(totalTaxable);
+      const employeeIrpef = calcIrpef(employeeTaxable);
+      const pivaIrpef = Math.max(0, totalIrpef - employeeIrpef);
+
+      const addizionali = pivaTaxable * (clamp(state.regionalRate / 100, 0, 1) + clamp(state.municipalRate / 100, 0, 1));
+      const irap = Math.max(0, pivaProfit) * clamp(state.irapRate / 100, 0, 1);
+      const vatDue = pivaRevenue * clamp(state.vatSalesRate / 100, 0, 1);
+      const vatNet = vatDue - Math.max(0, state.vatDeductible);
+      const withholding = pivaRevenue * clamp(state.b2bShare / 100, 0, 1) * clamp(state.withholdingRate / 100, 0, 1);
+      const credits = withholding + Math.max(0, state.otherCredits);
+      const totalDue = inps + pivaIrpef + addizionali + irap + vatNet - credits;
+      const effectiveRate = pivaRevenue > 0 ? totalDue / pivaRevenue : 0;
+
+      return {
+        pivaProfit,
+        inpsBase,
+        inps,
+        pivaTaxable,
+        employeeTaxable,
+        totalTaxable,
+        totalIrpef,
+        employeeIrpef,
+        pivaIrpef,
+        addizionali,
+        irap,
+        vatDue,
+        vatNet,
+        withholding,
+        credits,
+        totalDue,
+        effectiveRate
+      };
+    }
+
+    function signedClass(value) {
+      if (value < 0) return "negative";
+      if (value > 0) return "positive";
+      return "neutral";
+    }
+
+    function line(label, value, invert = false, forceNeutral = false, help = "") {
+      const rawDisplay = invert ? -value : value;
+      const displayValue = Math.abs(rawDisplay) < 0.5 ? 0 : rawDisplay;
+      const colorValue = forceNeutral ? 0 : displayValue;
+      const helpAttr = help ? ` data-help="${help}"` : "";
+      return `
+        <div class="line"${helpAttr}>
+          <div class="k">${label}</div>
+          <div class="v ${signedClass(colorValue)}">${euro.format(displayValue)}</div>
+        </div>
+      `;
+    }
+
+    function render({ persist = true } = {}) {
+      const state = readState();
+      const result = calculate(state);
+      const totalEl = document.getElementById("totalDue");
+      const noteEl = document.getElementById("totalNote");
+
+      totalEl.textContent = euro.format(result.totalDue);
+      totalEl.className = "v";
+      noteEl.textContent = result.totalDue < 0
+        ? "Credito stimato dopo ritenute, crediti e IVA."
+        : "Saldo annuo stimato dopo ritenute, crediti e IVA.";
+
+      document.getElementById("pivaTaxable").textContent = euro.format(result.pivaTaxable);
+      document.getElementById("effectiveRate").textContent = percent.format(result.effectiveRate);
+
+      breakdown.innerHTML = [
+        line("Reddito P.IVA prima INPS", result.pivaProfit, false, true, "Ricavi P.IVA meno costi deducibili. E' il profitto prima dei contributi previdenziali."),
+        line("Contributi INPS P.IVA", result.inps, false, false, "Contributi previdenziali sulla partita IVA. Non sono IRPEF: sono la parte pensionistica/previdenziale."),
+        line("IRPEF incrementale P.IVA", result.pivaIrpef, false, false, "Quanto aumenta l'IRPEF totale per effetto del reddito della partita IVA, considerando che hai gia' reddito da dipendente."),
+        line("Addizionali su P.IVA", result.addizionali, false, false, "Imposte regionali e comunali stimate sulla parte di reddito della partita IVA."),
+        line("IRAP eventuale", result.irap, false, false, "Imposta aggiuntiva che non sempre si applica. Nel dubbio resta a 0 finche' il commercialista non la conferma."),
+        line("IVA netta", result.vatNet, false, false, "IVA sulle vendite meno IVA detraibile sugli acquisti. Se e' positiva, in genere la versi; se e' negativa, hai credito IVA."),
+        line("Ritenute B2B stimate", result.withholding, true, false, "Soldi che alcuni clienti business trattengono dalla tua fattura e versano allo Stato come anticipo tasse per te."),
+        line("Altri acconti o crediti", state.otherCredits, true, false, "Importi gia' pagati o crediti che riducono quello che devi ancora versare."),
+        line("Reddito complessivo IRPEF", result.totalTaxable, false, true, "Somma del reddito dipendente imponibile e del reddito P.IVA imponibile. Serve per applicare gli scaglioni IRPEF.")
+      ].join("");
+
+      if (persist) saveState(state);
+    }
+
+    form.addEventListener("input", render);
+
+    document.getElementById("resetDemo").addEventListener("click", () => {
+      const current = readState();
+      writeState({
+        ...current,
+        pivaRevenue: 0,
+        pivaCosts: 0,
+        b2bShare: 100,
+        vatDeductible: 0,
+        otherCredits: 0
+      });
+      render();
+    });
+
+    document.getElementById("restoreDefaults").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      writeState(defaults);
+      render();
+    });
+
+    logoutButton.addEventListener("click", async () => {
+      await fetch("/logout", { method: "POST", credentials: "same-origin" });
+      window.location.href = "/";
+    });
+
+    async function bootstrap() {
+      let initialState = loadState();
+      let persistInitialState = false;
+
+      try {
+        const me = await fetchJson("/api/me");
+        currentUser = me.user;
+        updateAuthUI();
+
+        if (currentUser) {
+          const remote = await fetchJson("/api/state");
+          if (remote.state) {
+            initialState = { ...defaults, ...remote.state };
+            saveStatus.textContent = "Dati SQLite caricati";
+          } else {
+            persistInitialState = true;
+            saveStatus.textContent = "Nuovo profilo utente";
+          }
+        } else {
+          saveStatus.textContent = "Dati locali caricati";
+        }
+      } catch {
+        currentUser = null;
+        updateAuthUI();
+        saveStatus.textContent = "Modalita' locale";
+      }
+
+      writeState(initialState);
+      render({ persist: persistInitialState });
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>

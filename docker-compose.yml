@@ -1,0 +1,17 @@
+services:
+  app:
+    image: ${APP_IMAGE:-ghcr.io/dnviti/calcolatore-ordinario-tasse:main}
+    ports:
+      - "8000:8000"
+    environment:
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8000}
+      DATABASE_PATH: /data/app.sqlite3
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:?Set GITHUB_CLIENT_ID in .env}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:?Set GITHUB_CLIENT_SECRET in .env}
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-change-me}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+    volumes:
+      - piva_sqlite_data:/data
+
+volumes:
+  piva_sqlite_data:
